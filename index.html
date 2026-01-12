@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LUXE PERFUME ULTRA FINAL</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif;}
+body{min-height:100vh;background:linear-gradient(120deg,#0f0f0f,#1a1a1a,#0f2027);color:white;overflow-x:hidden;scroll-behavior:smooth;}
+
+/* HEADER */
+header{display:flex;justify-content:space-between;align-items:center;padding:20px;background:rgba(0,0,0,.7);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+header h2{font-size:28px;}
+header input{padding:12px 20px;border-radius:30px;border:none;outline:none;width:250px;background:rgba(255,255,255,.05);color:white;}
+.cartBtn{padding:10px 20px;border-radius:30px;background:linear-gradient(45deg,#ff0080,#ff8c00);cursor:pointer;transition:.4s;font-weight:bold;}
+.cartBtn:hover{transform:scale(1.05);}
+
+/* HERO SLIDER */
+#hero{position:relative;overflow:hidden;margin:20px;border-radius:25px;height:300px;}
+.slide{position:absolute;width:100%;height:100%;display:flex;justify-content:center;align-items:center;color:white;font-size:36px;font-weight:bold;background:linear-gradient(135deg,#ff0080,#ff8c00);opacity:0;transition:opacity 1s ease, transform 1s ease; border-radius:25px;}
+.slide.active{opacity:1;transform:scale(1.03);}
+.slide span{text-shadow:2px 2px 12px rgba(0,0,0,.7)}
+
+/* FILTERS */
+.filters{display:flex;gap:10px;flex-wrap:wrap;padding:20px;}
+.filters button{padding:10px 20px;border:none;border-radius:20px;background:rgba(255,255,255,.08);color:white;cursor:pointer;transition:.4s;}
+.filters button:hover{background:linear-gradient(45deg,#ff0080,#ff8c00);}
+.rangeBox{display:flex;align-items:center;gap:10px;padding-left:10px;}
+.rangeBox input[type=range]{cursor:pointer;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px;padding:20px;}
+.card{background:rgba(255,255,255,.05);border-radius:25px;padding:20px;text-align:center;backdrop-filter:blur(10px);transition:.7s;cursor:pointer;position:relative;overflow:hidden;}
+.card:hover{transform:translateY(-15px) scale(1.05);box-shadow:0 35px 70px rgba(255,0,128,.5);}
+.card img{width:100%;border-radius:15px;}
+.card .shine{position:absolute;top:0;left:-75%;width:50%;height:100%;background:linear-gradient(120deg,rgba(255,255,255,.4),rgba(255,255,255,0));transform:skewX(-25deg);transition:all .7s ease;}
+.card:hover .shine{left:150%;}
+
+/* MODAL */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);display:none;justify-content:center;align-items:center;z-index:200;overflow-y:auto;padding:20px;}
+.modalBox{background:#111;padding:30px;border-radius:25px;max-width:400px;text-align:center;animation:pop .5s ease;}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.modalBox img{width:100%;border-radius:15px;margin-bottom:10px;}
+.modalBox button{margin-top:15px;padding:15px 40px;border:none;border-radius:30px;background:linear-gradient(45deg,#ff0080,#ff8c00);color:white;font-size:18px;cursor:pointer;transition:.4s;}
+.modalBox button:hover{transform:scale(1.05);}
+
+/* CART PANEL */
+#cartPanel{position:fixed;right:0;top:0;width:360px;height:100%;background:rgba(20,20,20,.95);padding:20px;transform:translateX(100%);transition:.5s;z-index:300;overflow-y:auto;backdrop-filter:blur(10px);border-left:2px solid rgba(255,255,255,.1);}
+#cartPanel.show{transform:translateX(0);}
+#cartPanel h2{margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;}
+#cartPanel .closeCart{cursor:pointer;font-size:22px;padding:5px 10px;background:rgba(255,255,255,.1);border-radius:10px;transition:.3s;}
+#cartPanel .closeCart:hover{background:linear-gradient(45deg,#ff0080,#ff8c00);color:white;}
+.cart-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:5px 10px;border-radius:15px;background:rgba(255,255,255,.05);}
+.cart-item button{padding:2px 8px;border:none;border-radius:8px;background:red;color:white;cursor:pointer;}
+.cart-item span{margin:0 10px;}
+
+/* RESPONSIVE */
+@media(max-width:800px){.grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}.card img{height:200px;object-fit:cover;}}
+@media(max-width:500px){.grid{grid-template-columns:1fr;}.card img{height:180px;}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>✨ LUXE PERFUME</h2>
+<input id="search" placeholder="Search perfume...">
+<div class="cartBtn" onclick="toggleCart()">🛒 Cart (<span id="count">0</span>)</div>
+</header>
+
+<div id="hero">
+<div class="slide active"><span>Best Sellers</span></div>
+<div class="slide"><span>Luxury Collection</span></div>
+<div class="slide"><span>New Arrivals</span></div>
+</div>
+
+<div class="filters">
+<button onclick="filterBrand('all')">All Brands</button>
+<button onclick="filterBrand('Dior')">Dior</button>
+<button onclick="filterBrand('Chanel')">Chanel</button>
+<button onclick="filterBrand('Tom Ford')">Tom Ford</button>
+<button onclick="filterBrand('Creed')">Creed</button>
+<div class="rangeBox">
+<input type="range" id="price" min="20000" max="150000" value="150000">
+<span id="priceVal">150000 ֏</span>
+</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="modal" id="modal">
+<div class="modalBox" id="modalBox"></div>
+</div>
+
+<div id="cartPanel">
+<h2>Cart <span class="closeCart" onclick="toggleCart()">✖</span></h2>
+<div id="cart"></div>
+<h3 id="total"></h3>
+</div>
+
+<script>
+// PRODUCTS 40+ SAMPLE
+const perfumes=[
+{id:1,name:"Dior Sauvage",brand:"Dior",price:68000,gender:"men",rating:4.8,img:"https://i.pinimg.com/originals/bf/96/14/bf9614dee1dcd97e9bb4ee15b54963d3.jpg",desc:"Fresh spicy woody men fragrance"},
+{id:2,name:"Bleu de Chanel",brand:"Chanel",price:79000,gender:"men",rating:4.7,img:"https://media.s-bol.com/m7mNmYG4EN6E/2R5XP51/1200x1200.jpg",desc:"Elegant citrus woody luxury"},
+{id:3,name:"Baccarat Rouge 540",brand:"Maison Francis Kurkdjian",price:145000,gender:"unisex",rating:4.9,img:"https://parteomperfumes.com.br/wp-content/uploads/2024/06/Maison-Francis-Kurkdjian-Baccarat-Rouge-540.jpg",desc:"Sweet amber luxury unisex"},
+{id:4,name:"YSL Libre",brand:"YSL",price:72000,gender:"women",rating:4.7,img:"https://th.bing.com/th/id/OIP.k-APpzozs2o6ZjI4z5AOdAHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3",desc:"Elegant floral women perfume"},
+{id:5,name:"Tom Ford Black Orchid",brand:"Tom Ford",price:99000,gender:"unisex",rating:4.8,img:"https://jestpieknie.pl/wp-content/uploads/2021/04/jak-rozpoznac-podrobke-tom-ford-black-orchid.jpg",desc:"Dark floral luxury fragrance"},
+{id:6,name:"Creed Aventus",brand:"Creed",price:135000,gender:"men",rating:4.9,img:"https://i.etsystatic.com/21100511/r/il/3e1b4b/6483668539/il_1080xN.6483668539_eeym.jpg",desc:"Fresh fruity spicy luxury men perfume"},
+{id:7,name:"Kilian Love, Don't Be Shy",brand:"Kilian",price:142000,gender:"women",rating:4.8,img:"https://fimgs.net/himg/o.100376.jpg",desc:"Sweet gourmand floral fragrance"},
+{id:8,name:"Armani Code",brand:"Armani",price:65000,gender:"men",rating:4.6,img:"https://media.sephora.eu/content/dam/digital/pim/published/A/ARMANI/P10043241/84740-media_1.jpg?scaleWidth=undefined&scaleHeight=undefined&scaleMode=undefined",desc:"Elegant warm spicy men fragrance"},
+{id:9,name:"Versace Eros",brand:"Versace",price:56000,gender:"men",rating:4.6,img:"https://www.sephora.com/productimages/product/p382751-av-2-zoom.jpg",desc:"Fresh seductive men perfume"},
+{id:10,name:"Initio Parfums Rehab",brand:"Initio",price:148000,gender:"unisex",rating:4.9,img:"https://fraguru.com/photogram/p1200/bq/mx/KpJ8c5Y9sj9lJ0wA.jpg",desc:"Intense luxurious unisex fragrance"},
+
+
+
+{id:11,name:"Gucci Bloom",brand:"Gucci",price:72000,gender:"women",rating:4.6,img:"https://sokilondon.com/wp-content/uploads/2023/05/Gucci-Bloom-Eau-de-Toilette.png",desc:"Fresh floral fragrance for women"},
+{id:12,name:"Prada Luna Rossa",brand:"Prada",price:63000,gender:"men",rating:4.5,img:"https://fimgs.net/himg/o.N254Tu2pbwL.jpg",desc:"Aromatic spicy woody fragrance for men"},
+{id:13,name:"Chanel No.5",brand:"Chanel",price:90000,gender:"women",rating:4.9,img:"https://66.media.tumblr.com/61c2dca691a19f7fbbc93c8865afbcff/tumblr_nnvkthqARD1s07dhio1_1280.jpg",desc:"Iconic floral aldehyde perfume for women"},
+{id:14,name:"Yves Saint Laurent Y",brand:"YSL",price:68000,gender:"men",rating:4.7,img:"https://www.myoriginal.com.ua/img/product/56928-2.jpg",desc:"Fresh aromatic fragrance for men"},
+{id:15,name:"Jo Malone Peony & Blush Suede",brand:"Jo Malone",price:75000,gender:"women",rating:4.8,img:"https://product.hstatic.net/200000530637/product/nuoc_hoa_jo_malone_peony___blush_suede_100ml_e99aa52d5554452382d39c19e92b6198_large.jpg",desc:"Delicate floral fruity scent for women"},
+{id:16,name:"Hermès Terre d'Hermès",brand:"Hermès",price:82000,gender:"men",rating:4.8,img:"https://fimgs.net/himg/o.MEfgsbOudLX.jpg",desc:"Earthy woody spicy fragrance for men"},
+{id:17,name:"Maison Margiela Replica Jazz Club",brand:"Maison Margiela",price:88000,gender:"unisex",rating:4.7,img:"https://microless.com/cdn/products/11961c0df75e8aaeff1ae23efe593f93-hi.jpg",desc:"Warm and cozy unisex scent reminiscent of jazz nights"},
+{id:18,name:"Byredo Gypsy Water",brand:"Byredo",price:94000,gender:"unisex",rating:4.8,img:"https://mir-s3-cdn-cf.behance.net/project_modules/1400_opt_1/e7eb8a176883615.64d51f0b6505a.png",desc:"Woody aromatic fragrance for unisex"},
+{id:19,name:"Dolce & Gabbana Light Blue",brand:"Dolce & Gabbana",price:65000,gender:"women",rating:4.6,img:"https://www.novela.com.sg/asset/WWJKeHJGNlFOaDlLUmMrTWJma0NMa3dTdzRTZ1NLd1gyUXUzckRDQk4raG45UzRTd2dnZitMdWVyUFkyMmlJVFNtWUlITDRjb01EaysvQ0wrczFTU1B3eDVpclZqZ2U2VUdGVFFmaUNJek15aGNvdHA5T05hS3hiQ1RHM3JiY2hjRmtwZ0RLWHhsaGdRWlNLSkZvbzNmNGpaY2ZQMXhpY2pFUHEwSXNYWnp3PQ",desc:"Fresh citrus floral scent for women"},
+{id:20,name:"Armani Si",brand:"Armani",price:78000,gender:"women",rating:4.7,img:"https://fraguru.com/himg/o.KjrL5qfcRKV.jpg",desc:"Chic fruity floral fragrance for women"},
+{id:21,name:"Viktor & Rolf Spicebomb",brand:"Viktor & Rolf",price:72000,gender:"men",rating:4.8,img:"https://fraguru.com/himg/o.TeEJc4PtXpd.jpg",desc:"Explosive spicy scent for men"},
+{id:22,name:"Tom Ford Oud Wood",brand:"Tom Ford",price:130000,gender:"unisex",rating:4.9,img:"https://piimages.parfumo.de/8/8/247591_5f1c20b998358c38eab3ac32727ac30a_oud-wood-parfum.jpg",desc:"Rare and luxurious woody oud fragrance"},
+{id:23,name:"Creed Green Irish Tweed",brand:"Creed",price:128000,gender:"men",rating:4.9,img:"https://d2r9epyceweg5n.cloudfront.net/stores/002/455/293/products/cree6_31-49dbc0190e8be40c4516674981467820-1024-1024.jpg",desc:"Fresh green aromatic fragrance for men"},
+{id:24,name:"Kilian Straight to Heaven",brand:"Kilian",price:142000,gender:"unisex",rating:4.8,img:"https://www.myperfumeshop.com.au/cdn/shop/products/kilian-straight-to-heaven-edp-perfume-cologne-917166.jpg?v=1684533854&width=800",desc:"Sweet boozy amber scent for unisex"},
+{id:25,name:"Dior J'adore",brand:"Dior",price:88000,gender:"women",rating:4.8,img:"https://sokilondon.com/wp-content/uploads/2021/07/JAdore-LOr-1-1000x1000.png",desc:"Feminine floral fragrance with elegance"},
+{id:26,name:"Hermès Un Jardin Sur Le Nil",brand:"Hermès",price:69000,gender:"unisex",rating:4.7,img:"https://www.orental.ru/upload/resize_cache/catalog/hermes/870_870_1/un-jardin-sur-le-nil.jpg",desc:"Fresh green fruity unisex fragrance"},
+{id:27,name:"Chanel Allure Homme Sport",brand:"Chanel",price:71000,gender:"men",rating:4.6,img:"https://unifive.ru/uploads/image/file/15696/Chanel_Allure_Homme_Sport_Eau_Extreme_2.jpg",desc:"Fresh citrus aromatic sporty men fragrance"},
+{id:28,name:"Dior Miss Dior Blooming Bouquet",brand:"Dior",price:76000,gender:"women",rating:4.8,img:"https://www.dior.com/dw/image/v2/BGXS_PRD/on/demandware.static/-/Sites-master_dior/default/dwb59a94a2/Y0996612/Y0996612_C099700102_E02_GHC.jpg?sw=1850&sh=1850",desc:"Fresh floral romantic perfume for women"},
+{id:29,name:"Tom Ford Neroli Portofino",brand:"Tom Ford",price:120000,gender:"unisex",rating:4.9,img:"https://beautymall.s3.ap-southeast-1.amazonaws.com/media/20250214210841/tom_ford_neroli_portofino_2.jpg",desc:"Fresh citrus aromatic luxury fragrance"},
+{id:30,name:"Jo Malone Wood Sage & Sea Salt",brand:"Jo Malone",price:85000,gender:"unisex",rating:4.8,img:"https://3.bp.blogspot.com/-1E9b7g-4exA/Wa-czRnyfRI/AAAAAAAAHdQ/7st3lY2y_d0-eNxMRqvPezFdgd1Gx6bvwCLcBGAs/s1600/Jo%2BMalone%2Bwsss.jpg",desc:"Refreshing earthy unisex scent"},
+{id:31,name:"YSL Black Opium",brand:"YSL",price:77000,gender:"women",rating:4.7,img:"https://cdn.notinoimg.com/detail_main_hq/yves-saint-laurent/3365440787971_11/yves-saint-laurent-black-opium-eau-de-parfum-holgyeknek_.jpg",desc:"Sweet coffee floral fragrance for women"},
+{id:32,name:"Viktor & Rolf Flowerbomb",brand:"Viktor & Rolf",price:92000,gender:"women",rating:4.9,img:"https://cdn.notinoimg.com/detail_main_hq/viktor-rolf/3614273987936_06/flowerbomb-extreme___250115.jpg",desc:"Explosive floral fragrance for women"},
+{id:33,name:"Creed Silver Mountain Water",brand:"Creed",price:132000,gender:"unisex",rating:4.9,img:"https://cdn.shopify.com/s/files/1/0402/0210/9079/files/silvermountainwaterplp.png?v=1748477175&width=1920",desc:"Fresh citrus green unisex fragrance"},
+{id:34,name:"Maison Margiela Replica Lazy Sunday Morning",brand:"Maison Margiela",price:88000,gender:"unisex",rating:4.8,img:"https://cdn.notinoimg.com/detail_main_hq/maison-margiela/3605521932464_03/replica-lazy-sunday-morning___240902.jpg",desc:"Soft clean floral unisex scent"},
+{id:35,name:"Giorgio Armani Acqua di Giò",brand:"Armani",price:70000,gender:"men",rating:4.7,img:"https://i1.perfumesclub.com/grande/193520-4.jpg",desc:"Fresh aquatic aromatic men fragrance"},
+{id:36,name:"Dolce & Gabbana The One",brand:"Dolce & Gabbana",price:75000,gender:"men",rating:4.7,img:"https://parfymica.se/wp-content/uploads/2023/04/dolce-gabbana-the-one.png",desc:"Warm spicy oriental fragrance for men"},
+{id:37,name:"Kilian Good Girl Gone Bad",brand:"Kilian",price:140000,gender:"women",rating:4.8,img:"https://www.scentedsamples.co.uk/cdn/shop/files/IMG-9084.jpg?v=1708971745&width=1946",desc:"Bold floral fruity fragrance for women"},
+{id:38,name:"Byredo Bal d’Afrique",brand:"Byredo",price:92000,gender:"unisex",rating:4.8,img:"https://ciel.ge/wp-content/uploads/2023/05/byredo-bal-d-afrique-fasi-860x860.jpg",desc:"Warm sweet floral unisex scent"},
+{id:39,name:"Paco Rabanne 1 Million",brand:"Paco Rabanne",price:68000,gender:"men",rating:4.6,img:"https://parfemoriginalas.rs/wp-content/uploads/2022/11/Paco-Rabanne-1-Million-Elixir.jpg",desc:"Spicy sweet seductive fragrance for men"},
+{id:40,name:"Maison Francis Kurkdjian Amyris Femme",brand:"Maison Francis Kurkdjian",price:98000,gender:"women",rating:4.7,img:"https://image.rakuten.co.jp/kinscent/cabinet/09759614/09903560/10012065/imgrc0123989719.jpg",desc:"Fresh citrus woody floral fragrance for women"},
+{id:41,name:"Tom Ford Soleil Blanc",brand:"Tom Ford",price:125000,gender:"unisex",rating:4.8,img:"https://static.wixstatic.com/media/d3ea02_6744bda5f6954ceeadf67b1b07b4bd1b~mv2.jpg/v1/fill/w_800,h_792,al_c/d3ea02_6744bda5f6954ceeadf67b1b07b4bd1b~mv2.jpg",desc:"Warm oriental floral unisex fragrance"},
+{id:42,name:"Chanel Bleu de Chanel Parfum",brand:"Chanel",price:88000,gender:"men",rating:4.9,img:"https://apaniche.vn/wp-content/uploads/2023/05/Chanel-Bleu-De-Chanel-Parfum-chinh-hang.jpg",desc:"Deep woody aromatic men fragrance"},
+{id:43,name:"Dior Addict",brand:"Dior",price:93000,gender:"women",rating:4.7,img:"https://fimgs.net/photogram/p1200/6n/qs/OadAKlHcgU2zd77v.jpg",desc:"Bold floral oriental perfume for women"},
+{id:44,name:"Gucci Guilty Absolute Pour Homme",brand:"Gucci",price:77000,gender:"men",rating:4.6,img:"https://www.fridaycharm.com/cdn/shop/files/gucci33.jpg?v=1685346316",desc:"Woody leather men fragrance"},
+{id:45,name:"Byredo Blanche",brand:"Byredo",price:94000,gender:"women",rating:4.7,img:"https://cdn.vuahanghieu.com/unsafe/0x0/left/top/smart/filters:quality(90)/https://admin.vuahanghieu.com/upload/news/content/2024/05/nuoc-hoa-nu-byredo-blanche-edp-100ml-1-jpg-1715312779-10052024104619.jpg",desc:"Clean soft floral fragrance for women"},
+{id:46,name:"Creed Love in White",brand:"Creed",price:140000,gender:"women",rating:4.9,img:"https://fimgs.net/photogram/p1200/dk/jb/RUnVxGO2hhrGotIr.jpg",desc:"Luxurious soft floral scent for women"},
+{id:47,name:"Viktor & Rolf Bonbon",brand:"Viktor & Rolf",price:88000,gender:"women",rating:4.7,img:"https://www.myperfumeshop.com.au/cdn/shop/files/Viktor_Rolf_Bonbon_Couture_EDP_Intense_-_Google_Search_-_0000148602_5.jpg?v=1702042416&width=1181",desc:"Sweet caramel floral fragrance for women"},
+{id:48,name:"Armani Acqua di Gio Profumo",brand:"Armani",price:95000,gender:"men",rating:4.9,img:"https://cdn.notinoimg.com/detail_main_hq/armani/3614273906470_04/armani-acqua-di-gio-parfum-profumo-per-uomo___230510.jpg",desc:"Fresh aromatic aquatic men fragrance"},
+{id:49,name:"Maison Francis Kurkdjian Oud Satin Mood",brand:"Maison Francis Kurkdjian",price:148000,gender:"unisex",rating:4.9,img:"https://www.franciskurkdjian.com/on/demandware.static/-/Library-Sites-MaisonFrancisKurkdjianSharedLibrary/default/dw42bcb3a8/EID_2025_duo_triptych_mobile_1080x1080.jpg",desc:"Rich oud floral luxury unisex scent"},
+{id:50,name:"Dolce & Gabbana Light Blue Sun",brand:"Dolce & Gabbana",price:78000,gender:"women",rating:4.8,img:"https://th.bing.com/th/id/R.a4986998c72d81ce5ab28fce604312b1?rik=LRI0OmUqNfH%2fOQ&pid=ImgRaw&r=0",desc:"Summer citrus floral women fragrance"},
+{id:51,name:"Tom Ford Tobacco Vanille",brand:"Tom Ford",price:145000,gender:"unisex",rating:4.9,img:"https://cdn.cimri.io/image/1200x1200/tom-ford-tobacco-vanille-edp-100-ml-sprey-erkek-parfumu_247975751.jpg",desc:"Warm spicy sweet unisex perfume"},
+{id:52,name:"Chanel Gabrielle",brand:"Chanel",price:92000,gender:"women",rating:4.8,img:"https://www.brocard.ua/media/catalog/product/cache/V01290512/eyJ3IjoxMDAwLCJoIjoxMDAwLCJvIjoiY2F0YWxvZ1wvcHJvZHVjdFwvXC8zXC8xXC8zMTQ1ODkxMjA1MjUxXzEuanBnIn0=/chanel-gabrielle-chanel.jpg",desc:"Bright floral perfume for women"},
+{id:53,name:"YSL La Nuit de L’Homme",brand:"YSL",price:71000,gender:"men",rating:4.7,img:"https://www.thegioinuochoa.com.vn/uploads/gallery/uri/202404/1712650933.8092.png",desc:"Oriental spicy men fragrance"},
+{id:54,name:"Gucci Flora Gorgeous Gardenia",brand:"Gucci",price:76000,gender:"women",rating:4.7,img:"https://tse3.mm.bing.net/th/id/OIP.U-wkgQEh4O1cQ9rLl0jPIgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3",desc:"Floral fruity fragrance for women"},
+{id:55,name:"Hermès Eau des Merveilles",brand:"Hermès",price:82000,gender:"women",rating:4.8,img:"https://sokilondon.com/wp-content/uploads/2023/10/Hermes-eau-des-Merveilles-bleue.png",desc:"Woody sparkling fragrance for women"},
+{id:56,name:"Creed Himalaya",brand:"Creed",price:138000,gender:"men",rating:4.9,img:"https://fraguru.com/himg/o.i9PHiCm48Hj.jpg",desc:"Fresh spicy men fragrance inspired by Himalayas"},
+{id:57,name:"Byredo Mojave Ghost",brand:"Byredo",price:94000,gender:"unisex",rating:4.8,img:"https://tse4.mm.bing.net/th/id/OIP.pPprCSdhbrZjRNmKa-wuqAHaHZ?rs=1&pid=ImgDetMain&o=7&rm=3",desc:"Woody aromatic unisex fragrance"},
+{id:58,name:"Kilian Rolling in Love",brand:"Kilian",price:142000,gender:"women",rating:4.8,img:"https://tse2.mm.bing.net/th/id/OIP.Vy8Yn1ERnygBDXCMbqm8HAHaHa?rs=1&pid=ImgDetMain&o=7&rm=3",desc:"Sweet floral gourmand scent for women"},
+{id:59,name:"Paco Rabanne Invictus",brand:"Paco Rabanne",price:68000,gender:"men",rating:4.6,img:"https://tse2.mm.bing.net/th/id/OIP.esITBUtM1FEMkL7aAWFTGwHaHa?rs=1&pid=ImgDetMain&o=7&rm=3",desc:"Fresh sporty men fragrance"},
+{id:60,name:"Maison Margiela Replica Beach Walk",brand:"Maison Margiela",price:88000,gender:"women",rating:4.8,img:"https://tse2.mm.bing.net/th/id/OIP.qRUOT2rnDTqnAxw2D7CwMgHaHa?rs=1&pid=ImgDetMain&o=7&rm=3",desc:"Fresh citrus floral fragrance reminiscent of beach"}
+
+];
+
+let gender="all",brand="all",cart=[];
+
+const grid=document.getElementById("grid");
+const search=document.getElementById("search");
+const price=document.getElementById("price");
+const priceVal=document.getElementById("priceVal");
+const modal=document.getElementById("modal");
+const modalBox=document.getElementById("modalBox");
+const cartPanel=document.getElementById("cartPanel");
+const count=document.getElementById("count");
+const total=document.getElementById("total");
+
+price.oninput=()=>{priceVal.innerText=price.value+" ֏";render();}
+search.oninput=render;
+
+function filterBrand(b){brand=b;render();}
+function render(){
+grid.innerHTML="";
+perfumes.filter(p=>{
+return (gender=="all"||p.gender==gender)&&(brand=="all"||p.brand==brand)&&p.price<=price.value&&p.name.toLowerCase().includes(search.value.toLowerCase());
+}).forEach(p=>{
+grid.innerHTML+=`
+<div class="card" onclick="openProduct(${p.id})">
+<div class="shine"></div>
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p>${p.price} ֏</p>
+⭐ ${p.rating}
+</div>`;
+});
+}
+
+// HERO SLIDER
+let slideIndex=0;
+const slides=document.querySelectorAll('.slide');
+function showSlide(){
+slides.forEach(s=>s.classList.remove('active'));
+slides[slideIndex].classList.add('active');
+slideIndex=(slideIndex+1)%slides.length;
+setTimeout(showSlide,3500);
+}
+showSlide();
+
+function openProduct(id){
+const p=perfumes.find(x=>x.id==id);
+modal.style.display="flex";
+modalBox.innerHTML=`
+<img src="${p.img}">
+<h2>${p.name}</h2>
+<p>${p.desc}</p>
+<h3>${p.price} ֏</h3>
+⭐ ${p.rating}<br>
+<button onclick="add(${id})">BUY</button>
+`;
+}
+modal.onclick=e=>{if(e.target==modal)modal.style.display="none"}
+
+function add(id){
+let item=cart.find(x=>x.id==id);
+if(item){item.qty++;} else {cart.push({...perfumes.find(x=>x.id==id),qty:1});}
+updateCart();
+}
+function toggleCart(){cartPanel.classList.toggle("show");updateCart();}
+function updateCart(){
+const c=document.getElementById("cart");c.innerHTML="";let t=0;
+cart.forEach((p,i)=>{
+t+=p.price*p.qty;
+c.innerHTML+=`<div class="cart-item">${p.name} - ${p.price}֏ x ${p.qty} 
+<button onclick="removeItem(${i})">❌</button></div>`;
+});
+total.innerText="Total: "+t+" ֏";
+count.innerText=cart.reduce((a,b)=>a+b.qty,0);
+}
+function removeItem(i){cart.splice(i,1);updateCart();}
+render();
+</script>
+
+</body>
+</html>
